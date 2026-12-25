@@ -12,6 +12,9 @@ export const DEFAULT_ROSTER_TEXT = [
   "DR EASYMONEY#7880",
   "Snowyć#NA1",
   "Special K#1208",
+].join("\n");
+
+export const SECOND_ROSTER_TEXT = [
   "BeardedDog#3672",
   "Machiavelli#48L",
   "SKY#TRlP",

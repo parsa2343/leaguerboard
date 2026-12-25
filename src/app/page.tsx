@@ -36,7 +36,7 @@ import { StatLeadersSidebar } from "@/components/StatLeadersSidebar";
 import { TaxView } from "@/components/TaxView";
 import { buildDemoDataset } from "@/lib/demo-data";
 import { DEFAULT_EXCLUDED_QUEUE_IDS, queueLabel } from "@/lib/queues";
-import { DEFAULT_REGION, DEFAULT_ROSTER_TEXT } from "@/lib/roster";
+import { DEFAULT_REGION, DEFAULT_ROSTER_TEXT, SECOND_ROSTER_TEXT } from "@/lib/roster";
 import { LeaderboardDataset, RosterPreset, SyncProgressEvent } from "@/lib/types";
 
 const PRESETS_STORAGE_KEY = "leaguerboard_roster_presets_v1";
@@ -45,15 +45,30 @@ const API_KEY_STORAGE_KEY = "leaguerboard_riot_api_key";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const IS_STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
-function createDefaultPreset(): RosterPreset {
-  return {
-    id: "default-na1-squad",
-    name: "Main NA1 Squad",
-    rosterText: DEFAULT_ROSTER_TEXT,
-    region: DEFAULT_REGION,
-    ksThreshold: 0.5,
-    excludedQueueIds: DEFAULT_EXCLUDED_QUEUE_IDS,
-  };
+const STATIC_SNAPSHOT_BY_PRESET: Record<string, string> = {
+  "default-na1-squad": "default-na1-squad.json",
+  "second-na1-squad": "second-na1-squad.json",
+};
+
+function createDefaultPresets(): RosterPreset[] {
+  return [
+    {
+      id: "default-na1-squad",
+      name: "Main NA1 Squad",
+      rosterText: DEFAULT_ROSTER_TEXT,
+      region: DEFAULT_REGION,
+      ksThreshold: 0.5,
+      excludedQueueIds: DEFAULT_EXCLUDED_QUEUE_IDS,
+    },
+    {
+      id: "second-na1-squad",
+      name: "Second NA1 Squad",
+      rosterText: SECOND_ROSTER_TEXT,
+      region: DEFAULT_REGION,
+      ksThreshold: 0.5,
+      excludedQueueIds: DEFAULT_EXCLUDED_QUEUE_IDS,
+    },
+  ];
 }
 
 type TabId =
@@ -90,7 +105,7 @@ export default function HomePage() {
   const [rosterText, setRosterText] = useState(DEFAULT_ROSTER_TEXT);
   const [region, setRegion] = useState(DEFAULT_REGION);
   const [excludedQueueIds, setExcludedQueueIds] = useState<number[]>(DEFAULT_EXCLUDED_QUEUE_IDS);
-  const [presets, setPresets] = useState<RosterPreset[]>([createDefaultPreset()]);
+  const [presets, setPresets] = useState<RosterPreset[]>(() => createDefaultPresets());
   const [activePresetId, setActivePresetId] = useState<string>("default-na1-squad");
   const [dataset, setDataset] = useState<LeaderboardDataset>(() =>
     createEmptyDataset(DEFAULT_REGION)
@@ -219,16 +234,24 @@ export default function HomePage() {
 
   useEffect(() => {
     try {
+      const defaults = createDefaultPresets();
       const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
       const savedActive = localStorage.getItem(ACTIVE_PRESET_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as RosterPreset[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setPresets(parsed);
+          // Ensure both built-in squads exist even if an older single-preset list was cached
+          const merged = [...parsed];
+          for (const def of defaults) {
+            if (!merged.some((p) => p.id === def.id)) {
+              merged.push(def);
+            }
+          }
+          setPresets(merged);
           const matched =
-            savedActive && parsed.find((p) => p.id === savedActive)
-              ? parsed.find((p) => p.id === savedActive)!
-              : parsed[0];
+            savedActive && merged.find((p) => p.id === savedActive)
+              ? merged.find((p) => p.id === savedActive)!
+              : merged[0];
           setActivePresetId(matched.id);
           setRosterText(matched.rosterText);
           setRegion(matched.region);
@@ -255,6 +278,27 @@ export default function HomePage() {
     }
   };
 
+  const loadStaticSnapshot = async (presetId?: string): Promise<boolean> => {
+    const fileName =
+      (presetId && STATIC_SNAPSHOT_BY_PRESET[presetId]) || "default-na1-squad.json";
+    try {
+      const snapRes = await fetch(`${BASE_PATH}/data/${fileName}`);
+      if (!snapRes.ok) return false;
+      const snap = (await snapRes.json()) as LeaderboardDataset;
+      if (snap && Array.isArray(snap.players)) {
+        setDataset(snap);
+        registerQueuesFromDataset(snap);
+        if (snap.region) setRegion(snap.region);
+        setFocusedPlayerId(null);
+        setSearchQuery("");
+        return true;
+      }
+    } catch {
+      // Ignore missing static snapshot
+    }
+    return false;
+  };
+
   const handleSelectPresetAndSync = async (preset: RosterPreset, autoSync = false) => {
     const effectiveExcluded =
       preset.excludedQueueIds && preset.excludedQueueIds.length > 0
@@ -269,6 +313,15 @@ export default function HomePage() {
     } catch {
       // Ignore
     }
+    if (IS_STATIC_EXPORT && STATIC_SNAPSHOT_BY_PRESET[preset.id]) {
+      setIsReanalyzing(true);
+      try {
+        await loadStaticSnapshot(preset.id);
+      } finally {
+        setIsReanalyzing(false);
+      }
+      return;
+    }
     if (autoSync) {
       await handleSyncLive({
         rosterText: preset.rosterText,
@@ -282,27 +335,22 @@ export default function HomePage() {
 
   useEffect(() => {
     let cancelled = false;
-    const loadStaticSnapshot = async (): Promise<boolean> => {
-      try {
-        const snapRes = await fetch(`${BASE_PATH}/data/latest-dataset.json`);
-        if (!snapRes.ok) return false;
-        const snap = (await snapRes.json()) as LeaderboardDataset;
-        if (!cancelled && snap && Array.isArray(snap.players)) {
-          setDataset(snap);
-          registerQueuesFromDataset(snap);
-          if (snap.region) setRegion(snap.region);
-          return true;
-        }
-      } catch {
-        // Ignore missing static snapshot
-      }
-      return false;
-    };
 
     (async () => {
       try {
         if (IS_STATIC_EXPORT) {
-          await loadStaticSnapshot();
+          let initialPresetId = "default-na1-squad";
+          try {
+            const savedActive = localStorage.getItem(ACTIVE_PRESET_KEY);
+            if (savedActive && STATIC_SNAPSHOT_BY_PRESET[savedActive]) {
+              initialPresetId = savedActive;
+            }
+          } catch {
+            // Ignore
+          }
+          if (!cancelled) {
+            await loadStaticSnapshot(initialPresetId);
+          }
           return;
         }
 
