@@ -607,11 +607,10 @@ export default function HomePage() {
                         e.preventDefault();
                         handleSelectFocusedPlayer(p.riotId);
                       }}
-                      className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition hover:bg-hextech-card ${
-                        focusedPlayerId === p.riotId
+                      className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition hover:bg-hextech-card ${focusedPlayerId === p.riotId
                           ? "font-semibold text-hextech-gold"
                           : "text-slate-200"
-                      }`}
+                        }`}
                     >
                       <span className="truncate">{p.riotId}</span>
                       <span className="ml-2 shrink-0 text-[11px] text-hextech-red">
@@ -624,16 +623,14 @@ export default function HomePage() {
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
-                dataset.source === "riot"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${dataset.source === "riot"
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                   : "border-hextech-blue/40 bg-hextech-blue/10 text-hextech-blue"
-              }`}
+                }`}
             >
               <span
-                className={`h-2 w-2 rounded-full ${
-                  dataset.source === "riot" ? "bg-emerald-400" : "bg-hextech-blue"
-                }`}
+                className={`h-2 w-2 rounded-full ${dataset.source === "riot" ? "bg-emerald-400" : "bg-hextech-blue"
+                  }`}
               />
               {dataset.source === "riot" ? "Live Riot Data" : "Demo Preview Mode"}
             </span>
@@ -687,11 +684,10 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setActiveTab("roster")}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                activeTab === "roster"
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${activeTab === "roster"
                   ? "border-hextech-gold bg-hextech-gold/25 text-hextech-goldLight"
                   : "border-hextech-gold/50 bg-hextech-gold/10 text-hextech-gold hover:bg-hextech-gold/20"
-              }`}
+                }`}
             >
               Roster &amp; Settings
             </button>
@@ -707,11 +703,10 @@ export default function HomePage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors sm:text-sm ${
-                  active
+                className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors sm:text-sm ${active
                     ? "border-hextech-gold text-hextech-goldLight"
                     : "border-transparent text-slate-400 hover:text-slate-200"
-                }`}
+                  }`}
               >
                 {tab.icon}
                 {tab.label}
@@ -735,146 +730,145 @@ export default function HomePage() {
         />
 
         <main ref={captureRef} className="min-w-0 flex-1">
-        {isLoadingInitial && dataset.players.length === 0 ? (
-          <div className="rounded-xl border border-hextech-border bg-hextech-card p-10 text-center">
-            <div className="text-base font-semibold text-hextech-goldLight">
-              Loading your Riot match data...
-            </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Checking local cache and syncing shared NA1 games.
-            </p>
-          </div>
-        ) : dataset.players.length === 0 && activeTab !== "roster" ? (
-          <div className="rounded-xl border border-hextech-border bg-hextech-card p-10 text-center">
-            <div className="text-base font-semibold text-hextech-goldLight">
-              No Riot Data Loaded Yet
-            </div>
-            <p className="mt-1 text-sm text-slate-400">
-              Add your <code className="text-hextech-blue">RIOT_API_KEY</code> in{" "}
-              <code className="text-hextech-blue">.env.local</code> or open{" "}
-              <strong className="text-hextech-gold">Roster &amp; Riot Sync</strong> to pull your group&apos;s matches.
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveTab("roster")}
-              className="mt-4 rounded-lg bg-hextech-gold px-4 py-2 text-sm font-semibold text-hextech-bg transition hover:bg-hextech-goldLight"
-            >
-              Open Roster &amp; Riot Sync
-            </button>
-          </div>
-        ) : null}
-
-        {dataset.errors && dataset.errors.length > 0 && (
-          <div className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">
-            <div className="font-semibold">Some warnings occurred during sync:</div>
-            <ul className="mt-1 list-disc pl-4">
-              {dataset.errors.slice(0, 5).map((err, i) => (
-                <li key={i}>{err}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {activeTab === "player" && focusedPlayerId && (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hextech-gold/40 bg-hextech-gold/10 px-4 py-2.5 text-xs">
-            <div className="flex items-center gap-2 text-hextech-goldLight">
-              <User className="h-4 w-4 text-hextech-gold" />
-              <span>
-                Core Player Filter:{" "}
-                <strong className="text-hextech-gold">{focusedPlayerId}</strong>
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleClearFocus}
-              className="inline-flex items-center gap-1 rounded-md border border-hextech-border bg-hextech-bg px-2.5 py-1 text-slate-300 hover:border-hextech-gold hover:text-hextech-gold"
-            >
-              <X className="h-3 w-3" />
-              Clear Focus
-            </button>
-          </div>
-        )}
-
-        {(dataset.players.length > 0 || activeTab === "roster") && (
-          <>
-            {allQueueGroups.length > 0 && activeTab !== "roster" && (
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hextech-border bg-hextech-card px-4 py-2.5 text-xs">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium uppercase tracking-wider text-slate-400">
-                    Queues:
-                  </span>
-                  {allQueueGroups.map((group) => {
-                    const isExcluded = group.queueIds.every((id) =>
-                      excludedQueueIds.includes(id)
-                    );
-                    return (
-                      <button
-                        key={group.label}
-                        type="button"
-                        disabled={isReanalyzing}
-                        onClick={() => void handleToggleLiveQueue(group.queueIds)}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition disabled:opacity-50 ${
-                          isExcluded
-                            ? "border-white/10 bg-white/5 text-slate-500 line-through"
-                            : "border-hextech-gold/50 bg-hextech-gold/15 text-hextech-goldLight hover:bg-hextech-gold/25"
-                        }`}
-                      >
-                        <span>{isExcluded ? "☐" : "☑"}</span>
-                        <span>{group.label}</span>
-                      </button>
-                    );
-                  })}
-                  {isReanalyzing && (
-                    <span className="ml-2 text-[11px] text-hextech-blue">Updating...</span>
-                  )}
-                </div>
+          {isLoadingInitial && dataset.players.length === 0 ? (
+            <div className="rounded-xl border border-hextech-border bg-hextech-card p-10 text-center">
+              <div className="text-base font-semibold text-hextech-goldLight">
+                Loading your Riot match data...
               </div>
-            )}
+              <p className="mt-1 text-xs text-slate-400">
+                Checking local cache and syncing shared NA1 games.
+              </p>
+            </div>
+          ) : dataset.players.length === 0 && activeTab !== "roster" ? (
+            <div className="rounded-xl border border-hextech-border bg-hextech-card p-10 text-center">
+              <div className="text-base font-semibold text-hextech-goldLight">
+                No Riot Data Loaded Yet
+              </div>
+              <p className="mt-1 text-sm text-slate-400">
+                Add your <code className="text-hextech-blue">RIOT_API_KEY</code> in{" "}
+                <code className="text-hextech-blue">.env.local</code> or open{" "}
+                <strong className="text-hextech-gold">Roster &amp; Riot Sync</strong> to pull your group&apos;s matches.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab("roster")}
+                className="mt-4 rounded-lg bg-hextech-gold px-4 py-2 text-sm font-semibold text-hextech-bg transition hover:bg-hextech-goldLight"
+              >
+                Open Roster &amp; Riot Sync
+              </button>
+            </div>
+          ) : null}
 
-            {activeTab === "killsteals" && (
-              <KillStealsView
-                data={dataset}
-                ksThresholdPct={ksThresholdPct}
-                onKsThresholdChange={handleKsThresholdChange}
-                isReanalyzing={isReanalyzing}
-              />
-            )}
-            {activeTab === "champions" && <ChampionStolenView data={dataset} />}
-            {activeTab === "player" && (
-              <PlayerSpotlightView
-                data={dataset}
-                playerId={focusedPlayerId}
-                onSelectPlayer={(id) => handleSelectFocusedPlayer(id, false)}
-              />
-            )}
-            {activeTab === "headtohead" && <HeadToHeadView data={dataset} />}
-            {activeTab === "matches" && <MatchHistoryView data={dataset} />}
-            {activeTab === "synergy" && <DuoSynergyView data={dataset} />}
-            {activeTab === "carry" && <CarryVisionView data={dataset} />}
-            {activeTab === "map" && <MapLanesView data={dataset} />}
-            {activeTab === "pings" && <PingsView data={dataset} />}
-            {activeTab === "tax" && <TaxView data={dataset} />}
-            {activeTab === "pip" && <PipView data={dataset} />}
-            {activeTab === "roster" && (
-              <RosterSyncView
-                rosterText={rosterText}
-                region={region}
-                ksThreshold={dataset.ksThreshold}
-                excludedQueueIds={excludedQueueIds}
-                presets={presets}
-                activePresetId={activePresetId}
-                onSelectPreset={(preset) => void handleSelectPresetAndSync(preset, false)}
-                onPersistPresets={handlePersistPresets}
-                isSyncing={isSyncing}
-                syncProgress={syncProgress}
-                syncError={syncError}
-                onSaveDemo={handleSaveDemo}
-                onSyncLive={handleSyncLive}
-                onCancelSync={handleCancelSync}
-              />
-            )}
-          </>
-        )}
+          {dataset.errors && dataset.errors.length > 0 && (
+            <div className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">
+              <div className="font-semibold">Some warnings occurred during sync:</div>
+              <ul className="mt-1 list-disc pl-4">
+                {dataset.errors.slice(0, 5).map((err, i) => (
+                  <li key={i}>{err}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {activeTab === "player" && focusedPlayerId && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hextech-gold/40 bg-hextech-gold/10 px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2 text-hextech-goldLight">
+                <User className="h-4 w-4 text-hextech-gold" />
+                <span>
+                  Core Player Filter:{" "}
+                  <strong className="text-hextech-gold">{focusedPlayerId}</strong>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleClearFocus}
+                className="inline-flex items-center gap-1 rounded-md border border-hextech-border bg-hextech-bg px-2.5 py-1 text-slate-300 hover:border-hextech-gold hover:text-hextech-gold"
+              >
+                <X className="h-3 w-3" />
+                Clear Focus
+              </button>
+            </div>
+          )}
+
+          {(dataset.players.length > 0 || activeTab === "roster") && (
+            <>
+              {allQueueGroups.length > 0 && activeTab !== "roster" && (
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hextech-border bg-hextech-card px-4 py-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium uppercase tracking-wider text-slate-400">
+                      Queues:
+                    </span>
+                    {allQueueGroups.map((group) => {
+                      const isExcluded = group.queueIds.every((id) =>
+                        excludedQueueIds.includes(id)
+                      );
+                      return (
+                        <button
+                          key={group.label}
+                          type="button"
+                          disabled={isReanalyzing}
+                          onClick={() => void handleToggleLiveQueue(group.queueIds)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition disabled:opacity-50 ${isExcluded
+                              ? "border-white/10 bg-white/5 text-slate-500 line-through"
+                              : "border-hextech-gold/50 bg-hextech-gold/15 text-hextech-goldLight hover:bg-hextech-gold/25"
+                            }`}
+                        >
+                          <span>{isExcluded ? "☐" : "☑"}</span>
+                          <span>{group.label}</span>
+                        </button>
+                      );
+                    })}
+                    {isReanalyzing && (
+                      <span className="ml-2 text-[11px] text-hextech-blue">Updating...</span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "killsteals" && (
+                <KillStealsView
+                  data={dataset}
+                  ksThresholdPct={ksThresholdPct}
+                  onKsThresholdChange={handleKsThresholdChange}
+                  isReanalyzing={isReanalyzing}
+                />
+              )}
+              {activeTab === "champions" && <ChampionStolenView data={dataset} />}
+              {activeTab === "player" && (
+                <PlayerSpotlightView
+                  data={dataset}
+                  playerId={focusedPlayerId}
+                  onSelectPlayer={(id) => handleSelectFocusedPlayer(id, false)}
+                />
+              )}
+              {activeTab === "headtohead" && <HeadToHeadView data={dataset} />}
+              {activeTab === "matches" && <MatchHistoryView data={dataset} />}
+              {activeTab === "synergy" && <DuoSynergyView data={dataset} />}
+              {activeTab === "carry" && <CarryVisionView data={dataset} />}
+              {activeTab === "map" && <MapLanesView data={dataset} />}
+              {activeTab === "pings" && <PingsView data={dataset} />}
+              {activeTab === "tax" && <TaxView data={dataset} />}
+              {activeTab === "pip" && <PipView data={dataset} />}
+              {activeTab === "roster" && (
+                <RosterSyncView
+                  rosterText={rosterText}
+                  region={region}
+                  ksThreshold={dataset.ksThreshold}
+                  excludedQueueIds={excludedQueueIds}
+                  presets={presets}
+                  activePresetId={activePresetId}
+                  onSelectPreset={(preset) => void handleSelectPresetAndSync(preset, false)}
+                  onPersistPresets={handlePersistPresets}
+                  isSyncing={isSyncing}
+                  syncProgress={syncProgress}
+                  syncError={syncError}
+                  onSaveDemo={handleSaveDemo}
+                  onSyncLive={handleSyncLive}
+                  onCancelSync={handleCancelSync}
+                />
+              )}
+            </>
+          )}
         </main>
 
         <StatLeadersSidebar
