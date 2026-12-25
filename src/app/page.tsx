@@ -15,6 +15,7 @@ import {
   Skull,
   Swords,
   Trees,
+  Trophy,
   User,
   Users,
   X,
@@ -104,6 +105,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [mobileDrawer, setMobileDrawer] = useState<"ladder" | "leaders" | null>(null);
   const [allQueueGroups, setAllQueueGroups] = useState<Array<{ label: string; queueIds: number[] }>>([]);
   const captureRef = useRef<HTMLElement | null>(null);
   const syncAbortRef = useRef<AbortController | null>(null);
@@ -539,34 +541,60 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-hextech-bg">
+    <div className="min-h-screen overflow-x-clip bg-hextech-bg">
       {/* Header */}
-      <header className="border-b border-hextech-border bg-hextech-panel/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[1680px] flex-col justify-between gap-3 px-4 py-3.5 sm:px-6 xl:flex-row xl:items-center">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-hextech-gold/40 bg-hextech-card text-hextech-gold">
-              <Swords className="h-5 w-5" />
+      <header className="sticky top-0 z-40 border-b border-hextech-border bg-hextech-panel/90 backdrop-blur lg:static">
+        <div className="mx-auto flex max-w-[1680px] flex-col justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5 xl:flex-row xl:items-center">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hextech-gold/40 bg-hextech-card text-hextech-gold sm:h-10 sm:w-10">
+                <Swords className="h-4 w-4 sm:h-5 sm:w-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="truncate text-lg font-bold tracking-tight text-hextech-goldLight sm:text-xl">
+                  Leaguerboard
+                </h1>
+                <p className="truncate text-[11px] text-slate-400 sm:text-xs">
+                  {dataset.region} &bull; {dataset.players.length} Players &bull;{" "}
+                  {dataset.sharedMatchesCount} Shared
+                  <span className="hidden sm:inline">
+                    {dataset.matchesAnalyzed > dataset.sharedMatchesCount && (
+                      <span> ({dataset.matchesAnalyzed} total analyzed)</span>
+                    )}
+                    {dateRange && <span> &bull; Since {dateRange.since}</span>}
+                  </span>
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-hextech-goldLight">
-                Leaguerboard
-              </h1>
-              <p className="text-xs text-slate-400">
-                {dataset.region} Friend Group &bull; {dataset.players.length} Players &bull;{" "}
-                {dataset.sharedMatchesCount} Shared Matches
-                {dataset.matchesAnalyzed > dataset.sharedMatchesCount && (
-                  <span> ({dataset.matchesAnalyzed} total analyzed)</span>
-                )}
-                {dateRange && <span> &bull; Since {dateRange.since}</span>}
-              </p>
+
+            {/* Compact mobile drawer buttons */}
+            <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileDrawer("ladder")}
+                title="Open Ranked Ladder"
+                className="inline-flex items-center gap-1 rounded-lg border border-hextech-border bg-hextech-card px-2.5 py-1.5 text-[11px] font-medium text-hextech-goldLight"
+              >
+                <Trophy className="h-3.5 w-3.5 text-hextech-gold" />
+                <span className="hidden sm:inline">Ladder</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileDrawer("leaders")}
+                title="Open #1 Stat Leaders"
+                className="inline-flex items-center gap-1 rounded-lg border border-hextech-border bg-hextech-card px-2.5 py-1.5 text-[11px] font-medium text-hextech-goldLight"
+              >
+                <Award className="h-3.5 w-3.5 text-hextech-blue" />
+                <span className="hidden sm:inline">Leaders</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {/* Global Player Search */}
-            <div className="relative">
+            <div className="relative shrink-0">
               <div className="flex items-center rounded-lg border border-hextech-border bg-hextech-bg px-2.5 py-1.5 focus-within:border-hextech-gold">
-                <Search className="mr-1.5 h-3.5 w-3.5 text-slate-400" />
+                <Search className="mr-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -583,7 +611,7 @@ export default function HomePage() {
                     }
                   }}
                   placeholder="Search player..."
-                  className="w-36 bg-transparent text-xs text-hextech-goldLight placeholder:text-slate-500 focus:outline-none sm:w-44"
+                  className="w-28 bg-transparent text-xs text-hextech-goldLight placeholder:text-slate-500 focus:outline-none sm:w-44"
                 />
                 {(searchQuery || focusedPlayerId) && (
                   <button
@@ -598,7 +626,7 @@ export default function HomePage() {
               </div>
 
               {searchOpen && searchMatches.length > 0 && (
-                <div className="absolute right-0 z-50 mt-1 max-h-60 w-56 overflow-y-auto rounded-lg border border-hextech-border bg-hextech-panel py-1 shadow-xl">
+                <div className="fixed left-3 right-3 top-24 z-50 max-h-60 overflow-y-auto rounded-lg border border-hextech-border bg-hextech-panel py-1 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-1 sm:w-56">
                   {searchMatches.map((p) => (
                     <button
                       key={p.riotId}
@@ -607,7 +635,7 @@ export default function HomePage() {
                         e.preventDefault();
                         handleSelectFocusedPlayer(p.riotId);
                       }}
-                      className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition hover:bg-hextech-card ${focusedPlayerId === p.riotId
+                      className={`flex w-full items-center justify-between px-3 py-2 text-left text-xs transition hover:bg-hextech-card sm:py-1.5 ${focusedPlayerId === p.riotId
                           ? "font-semibold text-hextech-gold"
                           : "text-slate-200"
                         }`}
@@ -623,7 +651,7 @@ export default function HomePage() {
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${dataset.source === "riot"
+              className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium sm:inline-flex ${dataset.source === "riot"
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                   : "border-hextech-blue/40 bg-hextech-blue/10 text-hextech-blue"
                 }`}
@@ -639,7 +667,7 @@ export default function HomePage() {
               type="button"
               onClick={() => setShowGuide(true)}
               title="Definitions, formulas, and match date range"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-hextech-border bg-hextech-card px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-hextech-gold hover:text-hextech-gold"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-hextech-border bg-hextech-card px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-hextech-gold hover:text-hextech-gold sm:px-3"
             >
               <Info className="h-3.5 w-3.5 text-hextech-blue" />
               Guide
@@ -653,7 +681,7 @@ export default function HomePage() {
                 if (chosen) void handleSelectPresetAndSync(chosen, true);
               }}
               title="Switch friend group preset and auto-sync"
-              className="rounded-lg border border-hextech-border bg-hextech-bg px-2.5 py-1.5 text-xs font-medium text-hextech-goldLight focus:border-hextech-gold focus:outline-none disabled:opacity-50"
+              className="shrink-0 rounded-lg border border-hextech-border bg-hextech-bg px-2.5 py-1.5 text-xs font-medium text-hextech-goldLight focus:border-hextech-gold focus:outline-none disabled:opacity-50"
             >
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -675,27 +703,29 @@ export default function HomePage() {
                 })
               }
               title="Sync live Riot data for the current group"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-hextech-gold px-3 py-1.5 text-xs font-semibold text-hextech-bg transition hover:bg-hextech-goldLight disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-hextech-gold px-2.5 py-1.5 text-xs font-semibold text-hextech-bg transition hover:bg-hextech-goldLight disabled:opacity-50 sm:px-3"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-              {isSyncing ? "Syncing..." : "Sync Live Data"}
+              <span>{isSyncing ? "Syncing..." : "Sync"}</span>
+              <span className="hidden sm:inline">{isSyncing ? "" : "Live Data"}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("roster")}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${activeTab === "roster"
+              className={`shrink-0 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 ${activeTab === "roster"
                   ? "border-hextech-gold bg-hextech-gold/25 text-hextech-goldLight"
                   : "border-hextech-gold/50 bg-hextech-gold/10 text-hextech-gold hover:bg-hextech-gold/20"
                 }`}
             >
-              Roster &amp; Settings
+              <span className="sm:hidden">Settings</span>
+              <span className="hidden sm:inline">Roster &amp; Settings</span>
             </button>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-1 gap-y-0.5 px-4 sm:px-6">
+        <div className="no-scrollbar mx-auto flex max-w-[1680px] flex-nowrap items-center gap-x-1 gap-y-0.5 overflow-x-auto px-3 sm:px-6 md:flex-wrap md:overflow-visible">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -703,7 +733,7 @@ export default function HomePage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors sm:text-sm ${active
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-medium transition-colors sm:text-sm ${active
                     ? "border-hextech-gold text-hextech-goldLight"
                     : "border-transparent text-slate-400 hover:text-slate-200"
                   }`}
@@ -717,17 +747,19 @@ export default function HomePage() {
       </header>
 
       {/* Main Layout: Left Ranked Sidebar + Active Page + Right #1 Stat Leaders */}
-      <div className="mx-auto flex max-w-[1680px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
-        <LeaderboardSidebar
-          players={dataset.players}
-          sharedMatches={dataset.sharedMatches}
-          excludedQueueIds={excludedQueueIds}
-          totalHoursPlayed={dataset.totalHoursPlayed}
-          focusedPlayerId={focusedPlayerId}
-          isSyncing={isSyncing}
-          onSelectPlayer={(id) => handleSelectFocusedPlayer(id, true)}
-          onAddPlayer={handleAddPlayerAndSync}
-        />
+      <div className="mx-auto flex max-w-[1680px] flex-col gap-6 px-3 pb-24 pt-4 sm:px-6 sm:pt-6 lg:flex-row lg:pb-6">
+        <div className="hidden lg:block lg:shrink-0">
+          <LeaderboardSidebar
+            players={dataset.players}
+            sharedMatches={dataset.sharedMatches}
+            excludedQueueIds={excludedQueueIds}
+            totalHoursPlayed={dataset.totalHoursPlayed}
+            focusedPlayerId={focusedPlayerId}
+            isSyncing={isSyncing}
+            onSelectPlayer={(id) => handleSelectFocusedPlayer(id, true)}
+            onAddPlayer={handleAddPlayerAndSync}
+          />
+        </div>
 
         <main ref={captureRef} className="min-w-0 flex-1">
           {isLoadingInitial && dataset.players.length === 0 ? (
@@ -793,9 +825,9 @@ export default function HomePage() {
           {(dataset.players.length > 0 || activeTab === "roster") && (
             <>
               {allQueueGroups.length > 0 && activeTab !== "roster" && (
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hextech-border bg-hextech-card px-4 py-2.5 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium uppercase tracking-wider text-slate-400">
+                <div className="no-scrollbar mb-4 flex items-center justify-between gap-2 overflow-x-auto rounded-xl border border-hextech-border bg-hextech-card px-3 py-2 text-xs sm:mb-5 sm:flex-wrap sm:overflow-visible sm:px-4 sm:py-2.5">
+                  <div className="flex flex-nowrap items-center gap-2 sm:flex-wrap">
+                    <span className="shrink-0 font-medium uppercase tracking-wider text-slate-400">
                       Queues:
                     </span>
                     {allQueueGroups.map((group) => {
@@ -808,7 +840,7 @@ export default function HomePage() {
                           type="button"
                           disabled={isReanalyzing}
                           onClick={() => void handleToggleLiveQueue(group.queueIds)}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition disabled:opacity-50 ${isExcluded
+                          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 font-medium transition disabled:opacity-50 ${isExcluded
                               ? "border-white/10 bg-white/5 text-slate-500 line-through"
                               : "border-hextech-gold/50 bg-hextech-gold/15 text-hextech-goldLight hover:bg-hextech-gold/25"
                             }`}
@@ -819,7 +851,7 @@ export default function HomePage() {
                       );
                     })}
                     {isReanalyzing && (
-                      <span className="ml-2 text-[11px] text-hextech-blue">Updating...</span>
+                      <span className="ml-2 shrink-0 text-[11px] text-hextech-blue">Updating...</span>
                     )}
                   </div>
                 </div>
@@ -871,12 +903,128 @@ export default function HomePage() {
           )}
         </main>
 
-        <StatLeadersSidebar
-          data={dataset}
-          excludedQueueIds={excludedQueueIds}
-          onSelectPlayer={(id) => handleSelectFocusedPlayer(id, true)}
-        />
+        <div className="hidden lg:block lg:shrink-0">
+          <StatLeadersSidebar
+            data={dataset}
+            excludedQueueIds={excludedQueueIds}
+            onSelectPlayer={(id) => handleSelectFocusedPlayer(id, true)}
+          />
+        </div>
       </div>
+
+      {/* Mobile Slide-Over Drawer for Ranked Ladder & #1 Stat Leaders */}
+      {mobileDrawer && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileDrawer(null)}
+        >
+          <div
+            className="flex h-full w-full max-w-sm flex-col bg-hextech-bg shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-hextech-border bg-hextech-panel px-4 py-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-hextech-goldLight">
+                {mobileDrawer === "ladder" ? (
+                  <>
+                    <Trophy className="h-4 w-4 text-hextech-gold" />
+                    <span>Ranked Ladder</span>
+                  </>
+                ) : (
+                  <>
+                    <Award className="h-4 w-4 text-hextech-blue" />
+                    <span>#1 Stat Leaders</span>
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileDrawer(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-hextech-goldLight"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3">
+              {mobileDrawer === "ladder" ? (
+                <LeaderboardSidebar
+                  players={dataset.players}
+                  sharedMatches={dataset.sharedMatches}
+                  excludedQueueIds={excludedQueueIds}
+                  totalHoursPlayed={dataset.totalHoursPlayed}
+                  focusedPlayerId={focusedPlayerId}
+                  isSyncing={isSyncing}
+                  onSelectPlayer={(id) => {
+                    handleSelectFocusedPlayer(id, true);
+                    setMobileDrawer(null);
+                  }}
+                  onAddPlayer={handleAddPlayerAndSync}
+                />
+              ) : (
+                <StatLeadersSidebar
+                  data={dataset}
+                  excludedQueueIds={excludedQueueIds}
+                  onSelectPlayer={(id) => {
+                    handleSelectFocusedPlayer(id, true);
+                    setMobileDrawer(null);
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Bottom Quick-Nav Bar */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-hextech-border bg-hextech-panel/95 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+      >
+        {(
+          [
+            { id: "killsteals", label: "Steals", icon: <Skull className="h-4 w-4" /> },
+            { id: "player", label: "Player", icon: <User className="h-4 w-4" /> },
+            { id: "matches", label: "Matches", icon: <History className="h-4 w-4" /> },
+          ] as const
+        ).map((item) => {
+          const active = activeTab === item.id && !mobileDrawer;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setMobileDrawer(null);
+                setActiveTab(item.id);
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-medium transition ${
+                active ? "text-hextech-goldLight" : "text-slate-400"
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileDrawer(mobileDrawer === "ladder" ? null : "ladder")}
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-medium transition ${
+            mobileDrawer === "ladder" ? "text-hextech-goldLight" : "text-slate-400"
+          }`}
+        >
+          <Trophy className="h-4 w-4" />
+          <span>Ladder</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileDrawer(mobileDrawer === "leaders" ? null : "leaders")}
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-medium transition ${
+            mobileDrawer === "leaders" ? "text-hextech-goldLight" : "text-slate-400"
+          }`}
+        >
+          <Award className="h-4 w-4" />
+          <span>Leaders</span>
+        </button>
+      </nav>
 
       {/* Key Definitions & Data Scope Modal */}
       {showGuide && (

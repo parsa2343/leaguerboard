@@ -66,3 +66,17 @@ table td:not([colspan]) {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(200, 170, 110, 0.7);
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth momentum scrolling for mobile tables & tab strips */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}

@@ -160,7 +160,7 @@ export function LeaderboardSidebar({
 
   return (
     <aside className="w-full shrink-0 lg:w-64 xl:w-72">
-      <div className="sticky top-6 max-h-[calc(100vh-3rem)] space-y-3 overflow-y-auto rounded-xl border border-hextech-border bg-hextech-card p-4 shadow-lg">
+      <div className="space-y-3 rounded-xl border border-hextech-border bg-hextech-card p-4 shadow-lg lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Trophy className="h-4 w-4 text-hextech-gold" />
