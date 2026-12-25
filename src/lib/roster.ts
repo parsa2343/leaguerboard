@@ -12,6 +12,11 @@ export const DEFAULT_ROSTER_TEXT = [
   "DR EASYMONEY#7880",
   "Snowyć#NA1",
   "Special K#1208",
+  "BeardedDog#3672",
+  "Machiavelli#48L",
+  "SKY#TRlP",
+  "soony#0060",
+  "zees007#zee",
 ].join("\n");
 
 export function parseRiotIds(input: string): FriendInput[] {
